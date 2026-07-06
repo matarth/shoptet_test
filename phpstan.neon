@@ -1,0 +1,9 @@
+parameters:
+    level: max
+    paths:
+        - src
+    tmpDir: var/cache/phpstan
+    ignoreErrors:
+        -
+            message: '#Method App\\Kernel::getAllowedEnvs\(\) is unused\.#'
+            path: src/Kernel.php

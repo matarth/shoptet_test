@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<ruleset name="Shoptet">
+    <description>PHP coding standards for the Shoptet project.</description>
+
+    <file>src</file>
+    <file>tests</file>
+
+    <arg name="colors"/>
+    <arg value="sp"/>
+    <arg name="extensions" value="php"/>
+
+    <rule ref="PSR12"/>
+</ruleset>
