@@ -5,9 +5,8 @@ RUN apt-get update \
         ca-certificates \
         curl \
         git \
-        libpq-dev \
         unzip \
-    && docker-php-ext-install pdo_pgsql \
+    && docker-php-ext-install pdo_mysql \
     && curl -1sLf "https://dl.cloudsmith.io/public/symfony/stable/setup.deb.sh" | bash \
     && apt-get install -y --no-install-recommends symfony-cli \
     && apt-get clean \
