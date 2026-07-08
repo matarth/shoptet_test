@@ -18,7 +18,7 @@ use Doctrine\ORM\Mapping\UniqueConstraint;
 #[Table(name: 'pickup_points')]
 #[UniqueConstraint(
     name: 'carrier_externalId_country',
-    columns: ['carrier', 'external_id']
+    columns: ['carrier', 'external_id', 'country']
 )]
 class PickupPoint
 {

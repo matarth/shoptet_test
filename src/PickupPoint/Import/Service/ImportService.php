@@ -145,6 +145,7 @@ class ImportService
             LEFT JOIN tmp_pickup_points t
                 ON t.external_id = p.external_id
                 AND t.carrier = p.carrier
+                AND t.country = p.country
             SET p.status = :status
             WHERE t.external_id IS NULL
                 AND p.carrier IN (SELECT DISTINCT carrier FROM tmp_pickup_points)
