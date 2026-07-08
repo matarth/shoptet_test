@@ -1,0 +1,71 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Tests\PickupPoint\Import\Handlers\Balikovna\DataProvider;
+
+use App\PickupPoint\Enum\PickupPointStatusEnum;
+use App\PickupPoint\Enum\PickupPointTypeEnum;
+use App\PickupPoint\Import\DTO\PickupPointImportDTO;
+use App\PickupPoint\Import\Handlers\Balikovna\Client\BalikovnaClient;
+use App\PickupPoint\Import\Handlers\Balikovna\DataProvider\BalikovnaDataProvider;
+use App\PickupPoint\Import\Handlers\Balikovna\DataProvider\BalikovnaXMLStreamer;
+use App\PickupPoint\Import\Handlers\Balikovna\Factory\BalikovnaPickupPointDTOFactory;
+use App\PickupPoint\Import\Handlers\Balikovna\Validator\BalikovnaPickupPointXMLValidator;
+use PHPUnit\Framework\TestCase;
+
+final class BalikovnaDataProviderTest extends TestCase
+{
+    public function testReturnsDtosCreatedFromStreamedXmlRows(): void
+    {
+        $temporaryFixture = tempnam(sys_get_temp_dir(), 'balikovna_fixture_');
+
+        self::assertIsString($temporaryFixture);
+        self::assertTrue(copy(__DIR__.'/fixtures/balikovny.xml', $temporaryFixture));
+
+        $firstDto = new PickupPointImportDTO(
+            externalId: '10000',
+            carrier: 'balikovna',
+            type: PickupPointTypeEnum::Point,
+            status: PickupPointStatusEnum::Available,
+            city: 'Praha',
+            name: 'Praha 10',
+            address: 'Cernokostelecka 2020/20, Strasnice, 10000, Praha 10',
+            zipCode: '10000',
+            country: 'CZ',
+            latitude: '50.076442',
+            longitude: '14.492777',
+        );
+        $secondDto = new PickupPointImportDTO(
+            externalId: '10002',
+            carrier: 'balikovna',
+            type: PickupPointTypeEnum::Point,
+            status: PickupPointStatusEnum::Available,
+            city: 'Praha',
+            name: 'Praha 10 Allwyn Zabka Kodanska',
+            address: 'Kodanska 485/63, Vrsovice, 10100, Praha 10',
+            zipCode: '10002',
+            country: 'CZ',
+            latitude: '50.070808',
+            longitude: '14.460133',
+        );
+
+        $client = $this->createMock(BalikovnaClient::class);
+        $client
+            ->expects($this->once())
+            ->method('download')
+            ->willReturn($temporaryFixture);
+
+        $dataProvider = new BalikovnaDataProvider(
+            client: $client,
+            xmlStreamer: new BalikovnaXMLStreamer(),
+            pickupPointXMLValidator: new BalikovnaPickupPointXMLValidator(),
+            pickupPointDTOFactory: new BalikovnaPickupPointDTOFactory(),
+        );
+
+        $data = $dataProvider->getData();
+
+        self::assertEquals([$firstDto, $secondDto], $data);
+        self::assertContainsOnlyInstancesOf(PickupPointImportDTO::class, $data);
+    }
+}

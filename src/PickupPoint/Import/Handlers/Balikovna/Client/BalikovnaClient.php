@@ -7,7 +7,7 @@ namespace App\PickupPoint\Import\Handlers\Balikovna\Client;
 use App\PickupPoint\Import\Handlers\Balikovna\Exception\BalikovnaClientException;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
-final readonly class BalikovnaClient
+readonly class BalikovnaClient
 {
     public function __construct(
         private HttpClientInterface $httpClient,
