@@ -118,6 +118,42 @@ final class BalikovnaDataProviderTest extends TestCase
         iterator_to_array($dataProvider->getData(), false);
     }
 
+    public function testDoesNotCreateDtoWhenValidationFails(): void
+    {
+        $temporaryFixture = tempnam(sys_get_temp_dir(), 'balikovna_fixture_');
+
+        self::assertIsString($temporaryFixture);
+        self::assertTrue(copy(__DIR__.'/fixtures/balikovny.xml', $temporaryFixture));
+
+        $client = $this->createMock(BalikovnaClient::class);
+        $client
+            ->expects($this->once())
+            ->method('download')
+            ->willReturn($temporaryFixture);
+
+        $validator = $this->createMock(BalikovnaPickupPointXMLValidator::class);
+        $validator
+            ->expects($this->once())
+            ->method('validate')
+            ->willThrowException(BalikovnaException::byInvalidXmlField('PSC', 'numeric'));
+
+        $factory = $this->createMock(BalikovnaPickupPointDTOFactory::class);
+        $factory
+            ->expects($this->never())
+            ->method('create');
+
+        $dataProvider = new BalikovnaDataProvider(
+            client: $client,
+            xmlStreamer: new BalikovnaXMLStreamer(),
+            pickupPointXMLValidator: $validator,
+            pickupPointDTOFactory: $factory,
+        );
+
+        $this->expectException(BalikovnaException::class);
+
+        iterator_to_array($dataProvider->getData(), false);
+    }
+
     public function testDoesNotCreateDtosBeforeReturnedIterableIsConsumed(): void
     {
         $client = $this->createMock(BalikovnaClient::class);
