@@ -71,6 +71,7 @@ final class ImportServiceTest extends TestCase
 
         self::assertStringContainsString('UPDATE pickup_points p', $statements[7][0]);
         self::assertStringContainsString('LEFT JOIN tmp_pickup_points t', $statements[7][0]);
+        self::assertStringContainsString('p.carrier IN (SELECT DISTINCT carrier FROM tmp_pickup_points)', $statements[7][0]);
         self::assertSame(['status' => PickupPointStatusEnum::Terminated->value], $statements[7][1]);
     }
 

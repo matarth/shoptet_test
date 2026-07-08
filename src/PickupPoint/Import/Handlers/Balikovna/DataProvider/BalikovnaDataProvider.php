@@ -15,10 +15,10 @@ use App\PickupPoint\Import\PickupPointDataProviderInterface;
 class BalikovnaDataProvider implements PickupPointDataProviderInterface
 {
     public function __construct(
-        public readonly BalikovnaClient $client,
-        public readonly BalikovnaXMLStreamer $xmlStreamer,
-        public readonly BalikovnaPickupPointXMLValidator $pickupPointXMLValidator,
-        public readonly BalikovnaPickupPointDTOFactory $pickupPointDTOFactory,
+        private readonly BalikovnaClient $client,
+        private readonly BalikovnaXMLStreamer $xmlStreamer,
+        private readonly BalikovnaPickupPointXMLValidator $pickupPointXMLValidator,
+        private readonly BalikovnaPickupPointDTOFactory $pickupPointDTOFactory,
     ) {
     }
 

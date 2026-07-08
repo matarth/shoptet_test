@@ -147,6 +147,7 @@ class ImportService
                 AND t.carrier = p.carrier
             SET p.status = :status
             WHERE t.external_id IS NULL
+                AND p.carrier IN (SELECT DISTINCT carrier FROM tmp_pickup_points)
             SQL, [
             'status' => PickupPointStatusEnum::Terminated->value,
         ]);
