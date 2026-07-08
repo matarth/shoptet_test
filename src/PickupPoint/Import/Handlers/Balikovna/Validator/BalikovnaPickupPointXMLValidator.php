@@ -16,6 +16,7 @@ class BalikovnaPickupPointXMLValidator
         $this->assertFloatInRange((string) $pickupPoint->SOUR_X_WGS84, 'SOUR_X_WGS84', -180, 180);
         $this->assertFloatInRange((string) $pickupPoint->SOUR_Y_WGS84, 'SOUR_Y_WGS84', -90, 90);
         $this->assertNotBlank((string) $pickupPoint->OBEC, 'OBEC');
+        $this->assertKnownType((string) $pickupPoint->TYP);
     }
 
     private function assertNumeric(string $value, string $field): void
@@ -47,6 +48,21 @@ class BalikovnaPickupPointXMLValidator
 
         if ($floatValue < $min || $floatValue > $max) {
             throw BalikovnaException::byInvalidXmlField($field, sprintf('between %s and %s', $min, $max));
+        }
+    }
+
+    private function assertKnownType(string $value): void
+    {
+        $this->assertNotBlank($value, 'TYP');
+
+        $normalizedValue = strtolower($value);
+
+        if (
+            !str_contains($normalizedValue, 'box')
+            && !str_contains($normalizedValue, 'posta')
+            && !str_contains($normalizedValue, 'partner')
+        ) {
+            throw BalikovnaException::byInvalidXmlField('TYP', 'a known Balikovna pickup point type');
         }
     }
 }

@@ -8,19 +8,16 @@ use App\PickupPoint\Enum\PickupPointCarrierEnum;
 use App\PickupPoint\Enum\PickupPointStatusEnum;
 use App\PickupPoint\Enum\PickupPointTypeEnum;
 use App\PickupPoint\Import\DTO\PickupPointImportDTO;
+use App\PickupPoint\Import\Handlers\Balikovna\Exception\BalikovnaException;
 
 class BalikovnaPickupPointDTOFactory
 {
     public function create(\SimpleXMLElement $element): PickupPointImportDTO
     {
-        $type = str_contains(strtolower((string) $element->TYP), 'box')
-            ? PickupPointTypeEnum::Box
-            : PickupPointTypeEnum::Point;
-
         return new PickupPointImportDTO(
             externalId: $this->createExternalId($element),
             carrier: PickupPointCarrierEnum::Balikovna->value,
-            type: $type,
+            type: $this->createType((string) $element->TYP),
             status: PickupPointStatusEnum::Available,
             city: (string) $element->OBEC,
             name: (string) $element->NAZEV,
@@ -41,5 +38,20 @@ class BalikovnaPickupPointDTOFactory
             (string) $element->SOUR_X_WGS84,
             (string) $element->SOUR_Y_WGS84,
         ]));
+    }
+
+    private function createType(string $type): PickupPointTypeEnum
+    {
+        $normalizedType = strtolower($type);
+
+        if (str_contains($normalizedType, 'box')) {
+            return PickupPointTypeEnum::Box;
+        }
+
+        if (str_contains($normalizedType, 'posta') || str_contains($normalizedType, 'partner')) {
+            return PickupPointTypeEnum::Point;
+        }
+
+        throw BalikovnaException::byInvalidXmlField('TYP', 'a known Balikovna pickup point type');
     }
 }

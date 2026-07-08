@@ -87,6 +87,18 @@ final class BalikovnaPickupPointXMLValidatorTest extends TestCase
                 $pickupPoint->OBEC = '';
             },
         ];
+
+        yield 'TYP is empty' => [
+            static function (SimpleXMLElement $pickupPoint): void {
+                $pickupPoint->TYP = '';
+            },
+        ];
+
+        yield 'TYP is unknown' => [
+            static function (SimpleXMLElement $pickupPoint): void {
+                $pickupPoint->TYP = 'unexpected type';
+            },
+        ];
     }
 
     private function loadFirstPickupPoint(): SimpleXMLElement
