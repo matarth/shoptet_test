@@ -42,7 +42,9 @@ class BalikovnaDataProvider implements PickupPointDataProviderInterface
                 yield $this->pickupPointDTOFactory->create($row);
             }
         } finally {
-            unlink($dataFilePath);
+            if (is_file($dataFilePath)) {
+                unlink($dataFilePath);
+            }
         }
     }
 }

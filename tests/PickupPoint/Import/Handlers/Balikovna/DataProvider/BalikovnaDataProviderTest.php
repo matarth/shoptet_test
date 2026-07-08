@@ -10,6 +10,7 @@ use App\PickupPoint\Import\DTO\PickupPointImportDTO;
 use App\PickupPoint\Import\Handlers\Balikovna\Client\BalikovnaClient;
 use App\PickupPoint\Import\Handlers\Balikovna\DataProvider\BalikovnaDataProvider;
 use App\PickupPoint\Import\Handlers\Balikovna\DataProvider\BalikovnaXMLStreamer;
+use App\PickupPoint\Import\Handlers\Balikovna\Exception\BalikovnaException;
 use App\PickupPoint\Import\Handlers\Balikovna\Factory\BalikovnaPickupPointDTOFactory;
 use App\PickupPoint\Import\Handlers\Balikovna\Validator\BalikovnaPickupPointXMLValidator;
 use PHPUnit\Framework\TestCase;
@@ -139,5 +140,41 @@ final class BalikovnaDataProviderTest extends TestCase
         $data = $dataProvider->getData();
 
         self::assertIsIterable($data);
+    }
+
+    public function testMissingDownloadedFileDoesNotRaiseUnlinkWarning(): void
+    {
+        $missingFile = sys_get_temp_dir().'/missing-balikovna-'.bin2hex(random_bytes(8)).'.xml';
+        $warnings = [];
+
+        $client = $this->createMock(BalikovnaClient::class);
+        $client
+            ->expects($this->once())
+            ->method('download')
+            ->willReturn($missingFile);
+
+        $dataProvider = new BalikovnaDataProvider(
+            client: $client,
+            xmlStreamer: new BalikovnaXMLStreamer(),
+            pickupPointXMLValidator: new BalikovnaPickupPointXMLValidator(),
+            pickupPointDTOFactory: new BalikovnaPickupPointDTOFactory(),
+        );
+
+        set_error_handler(static function (int $severity, string $message) use (&$warnings): bool {
+            $warnings[] = $message;
+
+            return true;
+        });
+
+        try {
+            try {
+                iterator_to_array($dataProvider->getData(), false);
+                self::fail('Expected BalikovnaException to be thrown.');
+            } catch (BalikovnaException) {
+                self::assertSame([], $warnings);
+            }
+        } finally {
+            restore_error_handler();
+        }
     }
 }

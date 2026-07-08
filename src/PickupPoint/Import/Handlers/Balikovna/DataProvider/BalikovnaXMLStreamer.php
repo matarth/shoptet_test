@@ -15,6 +15,10 @@ final class BalikovnaXMLStreamer
     {
         $reader = new \XMLReader();
 
+        if (!is_readable($filePath)) {
+            throw BalikovnaException::byFailedXmlOpen($filePath);
+        }
+
         if (!$reader->open($filePath)) {
             throw BalikovnaException::byFailedXmlOpen($filePath);
         }
