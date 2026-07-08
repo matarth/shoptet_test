@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\PickupPoint\Import\Handlers\Balikovna\Validator;
 
+use App\PickupPoint\Import\Handlers\Balikovna\Exception\BalikovnaException;
+
 final class BalikovnaPickupPointXMLValidator
 {
     public function validate(\SimpleXMLElement $pickupPoint): void
@@ -19,21 +21,21 @@ final class BalikovnaPickupPointXMLValidator
     private function assertNumeric(string $value, string $field): void
     {
         if (!ctype_digit($value)) {
-            throw new \InvalidArgumentException(sprintf('Balikovna XML field "%s" must be numeric.', $field));
+            throw BalikovnaException::byInvalidXmlField($field, 'numeric');
         }
     }
 
     private function assertNotBlank(string $value, string $field): void
     {
         if ('' === trim($value)) {
-            throw new \InvalidArgumentException(sprintf('Balikovna XML field "%s" must not be empty.', $field));
+            throw BalikovnaException::byInvalidXmlField($field, 'not empty');
         }
     }
 
     private function assertFloat(string $value, string $field): void
     {
         if (false === filter_var($value, FILTER_VALIDATE_FLOAT)) {
-            throw new \InvalidArgumentException(sprintf('Balikovna XML field "%s" must be a float.', $field));
+            throw BalikovnaException::byInvalidXmlField($field, 'a float');
         }
     }
 }

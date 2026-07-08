@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\PickupPoint\Import\Handlers\Balikovna\Client;
 
-use App\PickupPoint\Import\Handlers\Balikovna\Exception\BalikovnaClientException;
+use App\PickupPoint\Import\Handlers\Balikovna\Exception\BalikovnaException;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 readonly class BalikovnaClient
@@ -16,14 +16,14 @@ readonly class BalikovnaClient
     }
 
     /**
-     * @throws BalikovnaClientException
+     * @throws BalikovnaException
      */
     public function download(): string
     {
         $temporaryFile = tempnam(sys_get_temp_dir(), 'balikovna_');
 
         if (false === $temporaryFile) {
-            throw BalikovnaClientException::byFailedTempFileCreation();
+            throw BalikovnaException::byFailedTempFileCreation();
         }
 
         $response = $this->httpClient->request('GET', $this->feedUrl);
@@ -32,7 +32,7 @@ readonly class BalikovnaClient
         if (false === file_put_contents($temporaryFile, $content)) {
             unlink($temporaryFile);
 
-            throw BalikovnaClientException::byFailedWrite($temporaryFile);
+            throw BalikovnaException::byFailedWrite($temporaryFile);
         }
 
         return $temporaryFile;

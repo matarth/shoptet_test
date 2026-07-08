@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\PickupPoint\Import\Handlers\Balikovna\DataProvider;
 
+use App\PickupPoint\Import\Handlers\Balikovna\Exception\BalikovnaException;
+
 final class BalikovnaXMLStreamer
 {
     /**
@@ -14,7 +16,7 @@ final class BalikovnaXMLStreamer
         $reader = new \XMLReader();
 
         if (!$reader->open($filePath)) {
-            throw new \RuntimeException(sprintf('Unable to open XML file "%s".', $filePath));
+            throw BalikovnaException::byFailedXmlOpen($filePath);
         }
 
         try {
@@ -32,7 +34,7 @@ final class BalikovnaXMLStreamer
                 $element = simplexml_load_string($xml);
 
                 if (!$element instanceof \SimpleXMLElement) {
-                    throw new \RuntimeException(sprintf('Unable to parse XML row from file "%s".', $filePath));
+                    throw BalikovnaException::byFailedXmlRowParse($filePath);
                 }
 
                 yield $element;

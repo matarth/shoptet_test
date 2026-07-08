@@ -7,7 +7,7 @@ namespace App\PickupPoint\Import\Handlers\Balikovna\DataProvider;
 use App\PickupPoint\Enum\PickupPointCarrierEnum;
 use App\PickupPoint\Import\DTO\PickupPointImportDTO;
 use App\PickupPoint\Import\Handlers\Balikovna\Client\BalikovnaClient;
-use App\PickupPoint\Import\Handlers\Balikovna\Exception\BalikovnaClientException;
+use App\PickupPoint\Import\Handlers\Balikovna\Exception\BalikovnaException;
 use App\PickupPoint\Import\Handlers\Balikovna\Factory\BalikovnaPickupPointDTOFactory;
 use App\PickupPoint\Import\Handlers\Balikovna\Validator\BalikovnaPickupPointXMLValidator;
 use App\PickupPoint\Import\PickupPointDataProviderInterface;
@@ -30,7 +30,7 @@ class BalikovnaDataProvider implements PickupPointDataProviderInterface
     /**
      * @return PickupPointImportDTO[]
      *
-     * @throws BalikovnaClientException
+     * @throws BalikovnaException
      */
     public function getData(): array
     {

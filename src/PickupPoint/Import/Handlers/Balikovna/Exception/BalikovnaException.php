@@ -1,0 +1,33 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\PickupPoint\Import\Handlers\Balikovna\Exception;
+
+final class BalikovnaException extends \RuntimeException
+{
+    public static function byFailedWrite(string $filePath): self
+    {
+        return new self(sprintf('Unable to write Balikovna feed to temporary file "%s".', $filePath));
+    }
+
+    public static function byFailedTempFileCreation(): self
+    {
+        return new self('Unable to create a temporary file to save Balikovna feed.');
+    }
+
+    public static function byFailedXmlOpen(string $filePath): self
+    {
+        return new self(sprintf('Unable to open Balikovna XML file "%s".', $filePath));
+    }
+
+    public static function byFailedXmlRowParse(string $filePath): self
+    {
+        return new self(sprintf('Unable to parse Balikovna XML row from file "%s".', $filePath));
+    }
+
+    public static function byInvalidXmlField(string $field, string $expected): self
+    {
+        return new self(sprintf('Balikovna XML field "%s" must be %s.', $field, $expected));
+    }
+}

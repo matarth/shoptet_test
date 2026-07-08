@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\PickupPoint\Import\Handlers\Balikovna\Validator;
 
 use App\PickupPoint\Import\Handlers\Balikovna\DataProvider\BalikovnaXMLStreamer;
+use App\PickupPoint\Import\Handlers\Balikovna\Exception\BalikovnaException;
 use App\PickupPoint\Import\Handlers\Balikovna\Validator\BalikovnaPickupPointXMLValidator;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -29,7 +30,7 @@ final class BalikovnaPickupPointXMLValidatorTest extends TestCase
 
         $validator = new BalikovnaPickupPointXMLValidator();
 
-        $this->expectException(\InvalidArgumentException::class);
+        $this->expectException(BalikovnaException::class);
 
         $validator->validate($pickupPoint);
     }
