@@ -11,6 +11,11 @@ final class BalikovnaException extends \RuntimeException
         return new self(sprintf('Unable to write Balikovna feed to temporary file "%s".', $filePath));
     }
 
+    public static function byFailedDownload(string $feedUrl, \Throwable $previous): self
+    {
+        return new self(sprintf('Unable to download Balikovna feed from "%s".', $feedUrl), 0, $previous);
+    }
+
     public static function byFailedTempFileCreation(): self
     {
         return new self('Unable to create a temporary file to save Balikovna feed.');

@@ -26,13 +26,42 @@ readonly class BalikovnaClient
             throw BalikovnaException::byFailedTempFileCreation();
         }
 
-        $response = $this->httpClient->request('GET', $this->feedUrl);
-        $content = $response->getContent();
+        $file = fopen($temporaryFile, 'wb');
 
-        if (false === file_put_contents($temporaryFile, $content)) {
+        if (false === $file) {
             unlink($temporaryFile);
 
             throw BalikovnaException::byFailedWrite($temporaryFile);
+        }
+
+        $deleteTemporaryFile = false;
+
+        try {
+            $response = $this->httpClient->request('GET', $this->feedUrl);
+
+            foreach ($this->httpClient->stream($response) as $chunk) {
+                if ($chunk->isTimeout() || $chunk->isFirst() || $chunk->isLast()) {
+                    continue;
+                }
+
+                if (false === fwrite($file, $chunk->getContent())) {
+                    throw BalikovnaException::byFailedWrite($temporaryFile);
+                }
+            }
+        } catch (BalikovnaException $exception) {
+            $deleteTemporaryFile = true;
+
+            throw $exception;
+        } catch (\Throwable $exception) {
+            $deleteTemporaryFile = true;
+
+            throw BalikovnaException::byFailedDownload($this->feedUrl, $exception);
+        } finally {
+            fclose($file);
+
+            if ($deleteTemporaryFile && is_file($temporaryFile)) {
+                unlink($temporaryFile);
+            }
         }
 
         return $temporaryFile;
