@@ -6,7 +6,7 @@ namespace App\PickupPoint\Import\Handlers\Balikovna\Validator;
 
 use App\PickupPoint\Import\Handlers\Balikovna\Exception\BalikovnaException;
 
-final class BalikovnaPickupPointXMLValidator
+class BalikovnaPickupPointXMLValidator
 {
     public function validate(\SimpleXMLElement $pickupPoint): void
     {

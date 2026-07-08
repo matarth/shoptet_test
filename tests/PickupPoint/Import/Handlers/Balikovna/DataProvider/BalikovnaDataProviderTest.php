@@ -68,4 +68,52 @@ final class BalikovnaDataProviderTest extends TestCase
         self::assertEquals([$firstDto, $secondDto], $data);
         self::assertContainsOnlyInstancesOf(PickupPointImportDTO::class, $data);
     }
+
+    public function testValidatesEveryStreamedXmlRowBeforeCreatingDto(): void
+    {
+        $temporaryFixture = tempnam(sys_get_temp_dir(), 'balikovna_fixture_');
+
+        self::assertIsString($temporaryFixture);
+        self::assertTrue(copy(__DIR__.'/fixtures/balikovny.xml', $temporaryFixture));
+
+        $dto = new PickupPointImportDTO(
+            externalId: '10000',
+            carrier: 'balikovna',
+            type: PickupPointTypeEnum::Point,
+            status: PickupPointStatusEnum::Available,
+            city: 'Praha',
+            name: 'Praha 10',
+            address: 'Cernokostelecka 2020/20, Strasnice, 10000, Praha 10',
+            zipCode: '10000',
+            country: 'CZ',
+            latitude: '50.076442',
+            longitude: '14.492777',
+        );
+
+        $client = $this->createMock(BalikovnaClient::class);
+        $client
+            ->expects($this->once())
+            ->method('download')
+            ->willReturn($temporaryFixture);
+
+        $validator = $this->createMock(BalikovnaPickupPointXMLValidator::class);
+        $validator
+            ->expects($this->exactly(2))
+            ->method('validate');
+
+        $factory = $this->createMock(BalikovnaPickupPointDTOFactory::class);
+        $factory
+            ->expects($this->exactly(2))
+            ->method('create')
+            ->willReturn($dto);
+
+        $dataProvider = new BalikovnaDataProvider(
+            client: $client,
+            xmlStreamer: new BalikovnaXMLStreamer(),
+            pickupPointXMLValidator: $validator,
+            pickupPointDTOFactory: $factory,
+        );
+
+        $dataProvider->getData();
+    }
 }
