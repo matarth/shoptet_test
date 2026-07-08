@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\PickupPoint\Import\Handlers\Balikovna\Validator;
 
 use App\PickupPoint\Import\Handlers\Balikovna\Exception\BalikovnaException;
+use App\PickupPoint\Import\Handlers\Balikovna\Factory\BalikovnaPickupPointDTOFactory;
 
 class BalikovnaPickupPointXMLValidator
 {
@@ -55,14 +56,6 @@ class BalikovnaPickupPointXMLValidator
     {
         $this->assertNotBlank($value, 'TYP');
 
-        $normalizedValue = strtolower($value);
-
-        if (
-            !str_contains($normalizedValue, 'box')
-            && !str_contains($normalizedValue, 'posta')
-            && !str_contains($normalizedValue, 'partner')
-        ) {
-            throw BalikovnaException::byInvalidXmlField('TYP', 'a known Balikovna pickup point type');
-        }
+        BalikovnaPickupPointDTOFactory::createType($value);
     }
 }

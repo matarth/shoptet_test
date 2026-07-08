@@ -25,13 +25,13 @@ final class BalikovnaXMLStreamerTest extends TestCase
 
         self::assertSame('10000', (string) $firstRow->PSC);
         self::assertSame('Praha 10', (string) $firstRow->NAZEV);
-        self::assertSame('posta', (string) $firstRow->TYP);
+        self::assertSame('pošta', (string) $firstRow->TYP);
         self::assertSame('14.492777', (string) $firstRow->SOUR_X_WGS84);
         self::assertSame('50.076442', (string) $firstRow->SOUR_Y_WGS84);
 
         self::assertSame('10002', (string) $secondRow->PSC);
         self::assertSame('Praha 10 Allwyn Zabka Kodanska', (string) $secondRow->NAZEV);
-        self::assertSame('balikovna partner', (string) $secondRow->TYP);
+        self::assertSame('balíkovna partner', (string) $secondRow->TYP);
         self::assertSame('14.460133', (string) $secondRow->SOUR_X_WGS84);
         self::assertSame('50.070808', (string) $secondRow->SOUR_Y_WGS84);
     }

@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Tests\PickupPoint\Import\Handlers\Balikovna\Factory;
 
+use App\PickupPoint\Enum\PickupPointTypeEnum;
 use App\PickupPoint\Import\Handlers\Balikovna\Factory\BalikovnaPickupPointDTOFactory;
 use App\PickupPoint\Import\Handlers\Balikovna\Exception\BalikovnaException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class BalikovnaPickupPointDTOFactoryTest extends TestCase
@@ -32,7 +34,24 @@ final class BalikovnaPickupPointDTOFactoryTest extends TestCase
         $factory->create($this->createXmlElement('Address', 'unexpected type'));
     }
 
-    private function createXmlElement(string $address, string $type = 'posta'): \SimpleXMLElement
+    #[DataProvider('typeProvider')]
+    public function testCreatesTypeFromBalikovnaValue(string $value, PickupPointTypeEnum $expectedType): void
+    {
+        self::assertSame($expectedType, BalikovnaPickupPointDTOFactory::createType($value));
+    }
+
+    /**
+     * @return iterable<string, array{string, PickupPointTypeEnum}>
+     */
+    public static function typeProvider(): iterable
+    {
+        yield 'box' => ['balíkovna-BOX', PickupPointTypeEnum::Box];
+        yield 'partner' => ['balíkovna partner', PickupPointTypeEnum::Point];
+        yield 'depo' => ['depo', PickupPointTypeEnum::Point];
+        yield 'post office' => ['pošta', PickupPointTypeEnum::Point];
+    }
+
+    private function createXmlElement(string $address, string $type = 'pošta'): \SimpleXMLElement
     {
         return new \SimpleXMLElement(sprintf(
             <<<'XML'

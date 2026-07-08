@@ -17,7 +17,7 @@ class BalikovnaPickupPointDTOFactory
         return new PickupPointImportDTO(
             externalId: $this->createExternalId($element),
             carrier: PickupPointCarrierEnum::Balikovna->value,
-            type: $this->createType((string) $element->TYP),
+            type: self::createType((string) $element->TYP),
             status: PickupPointStatusEnum::Available,
             city: (string) $element->OBEC,
             name: (string) $element->NAZEV,
@@ -40,18 +40,12 @@ class BalikovnaPickupPointDTOFactory
         ]));
     }
 
-    private function createType(string $type): PickupPointTypeEnum
+    public static function createType(string $type): PickupPointTypeEnum
     {
-        $normalizedType = strtolower($type);
-
-        if (str_contains($normalizedType, 'box')) {
-            return PickupPointTypeEnum::Box;
-        }
-
-        if (str_contains($normalizedType, 'posta') || str_contains($normalizedType, 'partner')) {
-            return PickupPointTypeEnum::Point;
-        }
-
-        throw BalikovnaException::byInvalidXmlField('TYP', 'a known Balikovna pickup point type');
+        return match ($type) {
+            'balíkovna-BOX' => PickupPointTypeEnum::Box,
+            'balíkovna partner', 'depo', 'pošta' => PickupPointTypeEnum::Point,
+            default => throw BalikovnaException::byInvalidXmlField('TYP', 'a known Balikovna pickup point type'),
+        };
     }
 }

@@ -264,7 +264,7 @@ final class BalikovnaDataProviderTest extends TestCase
                     <PSC>10000</PSC>
                     <NAZEV>Praha 10</NAZEV>
                     <ADRESA>Cernokostelecka 2020/20, Strasnice, 10000, Praha 10</ADRESA>
-                    <TYP>posta</TYP>
+                    <TYP>pošta</TYP>
                     <OBEC>Praha</OBEC>
                     <SOUR_X_WGS84>14.492777</SOUR_X_WGS84>
                     <SOUR_Y_WGS84>50.076442</SOUR_Y_WGS84>
@@ -273,7 +273,7 @@ final class BalikovnaDataProviderTest extends TestCase
                     <PSC>10000</PSC>
                     <NAZEV>Praha 10</NAZEV>
                     <ADRESA>Cernokostelecka 2020/20, Strasnice, 10000, Praha 10</ADRESA>
-                    <TYP>posta</TYP>
+                    <TYP>pošta</TYP>
                     <OBEC>Praha</OBEC>
                     <SOUR_X_WGS84>14.492777</SOUR_X_WGS84>
                     <SOUR_Y_WGS84>50.076442</SOUR_Y_WGS84>
