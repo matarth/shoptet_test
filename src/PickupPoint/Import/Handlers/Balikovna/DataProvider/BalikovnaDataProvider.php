@@ -37,9 +37,16 @@ class BalikovnaDataProvider implements PickupPointDataProviderInterface
         $dataFilePath = $this->client->download();
 
         try {
+            $rowCount = 0;
+
             foreach ($this->xmlStreamer->streamRows($dataFilePath) as $row) {
+                ++$rowCount;
                 $this->pickupPointXMLValidator->validate($row);
                 yield $this->pickupPointDTOFactory->create($row);
+            }
+
+            if (0 === $rowCount) {
+                throw BalikovnaException::byEmptyFeed($dataFilePath);
             }
         } finally {
             if (is_file($dataFilePath)) {

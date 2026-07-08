@@ -31,6 +31,11 @@ final class BalikovnaException extends \RuntimeException
         return new self(sprintf('Unable to parse Balikovna XML row from file "%s".', $filePath));
     }
 
+    public static function byEmptyFeed(string $filePath): self
+    {
+        return new self(sprintf('Balikovna XML feed "%s" does not contain any pickup point rows.', $filePath));
+    }
+
     public static function byInvalidXmlField(string $field, string $expected): self
     {
         return new self(sprintf('Balikovna XML field "%s" must be %s.', $field, $expected));

@@ -213,4 +213,29 @@ final class BalikovnaDataProviderTest extends TestCase
             restore_error_handler();
         }
     }
+
+    public function testRejectsFeedWithoutRows(): void
+    {
+        $temporaryFixture = tempnam(sys_get_temp_dir(), 'empty_balikovna_fixture_');
+
+        self::assertIsString($temporaryFixture);
+        self::assertNotFalse(file_put_contents($temporaryFixture, '<?xml version="1.0" encoding="UTF-8"?><zv><generated>2026-07-05T17:52:18</generated></zv>'));
+
+        $client = $this->createMock(BalikovnaClient::class);
+        $client
+            ->expects($this->once())
+            ->method('download')
+            ->willReturn($temporaryFixture);
+
+        $dataProvider = new BalikovnaDataProvider(
+            client: $client,
+            xmlStreamer: new BalikovnaXMLStreamer(),
+            pickupPointXMLValidator: new BalikovnaPickupPointXMLValidator(),
+            pickupPointDTOFactory: new BalikovnaPickupPointDTOFactory(),
+        );
+
+        $this->expectException(BalikovnaException::class);
+
+        iterator_to_array($dataProvider->getData(), false);
+    }
 }
