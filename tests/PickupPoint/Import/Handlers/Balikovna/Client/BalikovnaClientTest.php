@@ -46,4 +46,19 @@ final class BalikovnaClientTest extends TestCase
 
         $client->download();
     }
+
+    public function testWrapsUnsuccessfulHttpStatusInBalikovnaException(): void
+    {
+        $client = new BalikovnaClient(
+            new MockHttpClient(new MockResponse('Server error', [
+                'http_code' => 500,
+                'response_headers' => ['HTTP/1.1 500 Internal Server Error'],
+            ])),
+            'https://example.com/balikovny.xml',
+        );
+
+        $this->expectException(BalikovnaException::class);
+
+        $client->download();
+    }
 }
