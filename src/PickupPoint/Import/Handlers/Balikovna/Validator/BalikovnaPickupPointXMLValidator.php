@@ -13,8 +13,8 @@ class BalikovnaPickupPointXMLValidator
         $this->assertNumeric((string) $pickupPoint->PSC, 'PSC');
         $this->assertNotBlank((string) $pickupPoint->NAZEV, 'NAZEV');
         $this->assertNotBlank((string) $pickupPoint->ADRESA, 'ADRESA');
-        $this->assertFloat((string) $pickupPoint->SOUR_X_WGS84, 'SOUR_X_WGS84');
-        $this->assertFloat((string) $pickupPoint->SOUR_Y_WGS84, 'SOUR_Y_WGS84');
+        $this->assertFloatInRange((string) $pickupPoint->SOUR_X_WGS84, 'SOUR_X_WGS84', -180, 180);
+        $this->assertFloatInRange((string) $pickupPoint->SOUR_Y_WGS84, 'SOUR_Y_WGS84', -90, 90);
         $this->assertNotBlank((string) $pickupPoint->OBEC, 'OBEC');
     }
 
@@ -36,6 +36,17 @@ class BalikovnaPickupPointXMLValidator
     {
         if (false === filter_var($value, FILTER_VALIDATE_FLOAT)) {
             throw BalikovnaException::byInvalidXmlField($field, 'a float');
+        }
+    }
+
+    private function assertFloatInRange(string $value, string $field, float $min, float $max): void
+    {
+        $this->assertFloat($value, $field);
+
+        $floatValue = (float) $value;
+
+        if ($floatValue < $min || $floatValue > $max) {
+            throw BalikovnaException::byInvalidXmlField($field, sprintf('between %s and %s', $min, $max));
         }
     }
 }

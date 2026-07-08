@@ -64,9 +64,21 @@ final class BalikovnaPickupPointXMLValidatorTest extends TestCase
             },
         ];
 
+        yield 'SOUR_X_WGS84 is outside longitude range' => [
+            static function (SimpleXMLElement $pickupPoint): void {
+                $pickupPoint->SOUR_X_WGS84 = '181';
+            },
+        ];
+
         yield 'SOUR_Y_WGS84 is not float' => [
             static function (SimpleXMLElement $pickupPoint): void {
                 $pickupPoint->SOUR_Y_WGS84 = 'not-float';
+            },
+        ];
+
+        yield 'SOUR_Y_WGS84 is outside latitude range' => [
+            static function (SimpleXMLElement $pickupPoint): void {
+                $pickupPoint->SOUR_Y_WGS84 = '91';
             },
         ];
 
