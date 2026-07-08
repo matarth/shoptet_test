@@ -63,7 +63,7 @@ final class BalikovnaDataProviderTest extends TestCase
             pickupPointDTOFactory: new BalikovnaPickupPointDTOFactory(),
         );
 
-        $data = $dataProvider->getData();
+        $data = iterator_to_array($dataProvider->getData(), false);
 
         self::assertEquals([$firstDto, $secondDto], $data);
         self::assertContainsOnlyInstancesOf(PickupPointImportDTO::class, $data);
@@ -114,6 +114,30 @@ final class BalikovnaDataProviderTest extends TestCase
             pickupPointDTOFactory: $factory,
         );
 
-        $dataProvider->getData();
+        iterator_to_array($dataProvider->getData(), false);
+    }
+
+    public function testDoesNotCreateDtosBeforeReturnedIterableIsConsumed(): void
+    {
+        $client = $this->createMock(BalikovnaClient::class);
+        $client
+            ->expects($this->never())
+            ->method('download');
+
+        $factory = $this->createMock(BalikovnaPickupPointDTOFactory::class);
+        $factory
+            ->expects($this->never())
+            ->method('create');
+
+        $dataProvider = new BalikovnaDataProvider(
+            client: $client,
+            xmlStreamer: new BalikovnaXMLStreamer(),
+            pickupPointXMLValidator: new BalikovnaPickupPointXMLValidator(),
+            pickupPointDTOFactory: $factory,
+        );
+
+        $data = $dataProvider->getData();
+
+        self::assertIsIterable($data);
     }
 }

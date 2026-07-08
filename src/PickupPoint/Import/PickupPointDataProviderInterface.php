@@ -10,7 +10,7 @@ interface PickupPointDataProviderInterface
     public function supports(PickupPointCarrierEnum $carrier): bool;
 
     /**
-     * @return PickupPointImportDTO[]
+     * @return iterable<PickupPointImportDTO>
      */
-    public function getData(): array;
+    public function getData(): iterable;
 }

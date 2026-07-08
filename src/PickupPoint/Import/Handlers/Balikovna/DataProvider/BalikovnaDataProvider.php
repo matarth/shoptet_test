@@ -28,23 +28,19 @@ class BalikovnaDataProvider implements PickupPointDataProviderInterface
     }
 
     /**
-     * @return PickupPointImportDTO[]
+     * @return iterable<PickupPointImportDTO>
      *
      * @throws BalikovnaException
      */
-    public function getData(): array
+    public function getData(): iterable
     {
         $dataFilePath = $this->client->download();
 
         try {
-            $data = [];
-
             foreach ($this->xmlStreamer->streamRows($dataFilePath) as $row) {
                 $this->pickupPointXMLValidator->validate($row);
-                $data[] = $this->pickupPointDTOFactory->create($row);
+                yield $this->pickupPointDTOFactory->create($row);
             }
-
-            return $data;
         } finally {
             unlink($dataFilePath);
         }
