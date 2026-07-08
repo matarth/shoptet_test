@@ -28,7 +28,11 @@ final class PickupPointImporterCommand extends Command
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
+        $output->writeln('Pickup point import started.');
+
         foreach (PickupPointCarrierEnum::cases() as $carrier) {
+            $output->writeln(sprintf('Importing pickup points for carrier "%s".', $carrier->value));
+
             $dataProvider = $this->findDataProvider($carrier);
 
             if (null === $dataProvider) {
@@ -36,7 +40,11 @@ final class PickupPointImporterCommand extends Command
             }
 
             $this->importService->import($dataProvider->getData());
+
+            $output->writeln(sprintf('Pickup points for carrier "%s" imported.', $carrier->value));
         }
+
+        $output->writeln('Pickup point import finished.');
 
         return Command::SUCCESS;
     }
