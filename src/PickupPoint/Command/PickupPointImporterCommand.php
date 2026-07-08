@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace App\PickupPoint\Command;
 
+use App\PickupPoint\Enum\PickupPointCarrierEnum;
+use App\PickupPoint\Exception\PickupPointException;
+use App\PickupPoint\Import\PickupPointDataProviderInterface;
+use App\PickupPoint\Import\Service\ImportService;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
@@ -12,8 +16,39 @@ use Symfony\Component\Console\Output\OutputInterface;
 #[AsCommand(name: 'app:pickup-point:import')]
 final class PickupPointImporterCommand extends Command
 {
+    /**
+     * @param iterable<PickupPointDataProviderInterface> $dataProviders
+     */
+    public function __construct(
+        private readonly iterable $dataProviders,
+        private readonly ImportService $importService,
+    ) {
+        parent::__construct();
+    }
+
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
+        foreach (PickupPointCarrierEnum::cases() as $carrier) {
+            $dataProvider = $this->findDataProvider($carrier);
+
+            if (null === $dataProvider) {
+                throw PickupPointException::byMissingDataProvider($carrier);
+            }
+
+            $this->importService->import($dataProvider->getData());
+        }
+
         return Command::SUCCESS;
+    }
+
+    private function findDataProvider(PickupPointCarrierEnum $carrier): ?PickupPointDataProviderInterface
+    {
+        foreach ($this->dataProviders as $dataProvider) {
+            if ($dataProvider->supports($carrier)) {
+                return $dataProvider;
+            }
+        }
+
+        return null;
     }
 }
