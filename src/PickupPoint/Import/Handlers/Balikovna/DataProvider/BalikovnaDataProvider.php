@@ -38,11 +38,20 @@ class BalikovnaDataProvider implements PickupPointDataProviderInterface
 
         try {
             $rowCount = 0;
+            $externalIds = [];
 
             foreach ($this->xmlStreamer->streamRows($dataFilePath) as $row) {
                 ++$rowCount;
                 $this->pickupPointXMLValidator->validate($row);
-                yield $this->pickupPointDTOFactory->create($row);
+                $pickupPoint = $this->pickupPointDTOFactory->create($row);
+
+                if (isset($externalIds[$pickupPoint->externalId])) {
+                    throw BalikovnaException::byDuplicateExternalId($pickupPoint->externalId);
+                }
+
+                $externalIds[$pickupPoint->externalId] = true;
+
+                yield $pickupPoint;
             }
 
             if (0 === $rowCount) {

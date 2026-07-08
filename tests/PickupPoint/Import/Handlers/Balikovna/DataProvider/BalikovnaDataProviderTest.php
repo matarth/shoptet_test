@@ -77,7 +77,7 @@ final class BalikovnaDataProviderTest extends TestCase
         self::assertIsString($temporaryFixture);
         self::assertTrue(copy(__DIR__.'/fixtures/balikovny.xml', $temporaryFixture));
 
-        $dto = new PickupPointImportDTO(
+        $firstDto = new PickupPointImportDTO(
             externalId: '10000',
             carrier: 'balikovna',
             type: PickupPointTypeEnum::Point,
@@ -89,6 +89,19 @@ final class BalikovnaDataProviderTest extends TestCase
             country: 'CZ',
             latitude: '50.076442',
             longitude: '14.492777',
+        );
+        $secondDto = new PickupPointImportDTO(
+            externalId: '10002',
+            carrier: 'balikovna',
+            type: PickupPointTypeEnum::Point,
+            status: PickupPointStatusEnum::Available,
+            city: 'Praha',
+            name: 'Praha 10 Allwyn Zabka Kodanska',
+            address: 'Kodanska 485/63, Vrsovice, 10100, Praha 10',
+            zipCode: '10002',
+            country: 'CZ',
+            latitude: '50.070808',
+            longitude: '14.460133',
         );
 
         $client = $this->createMock(BalikovnaClient::class);
@@ -106,7 +119,7 @@ final class BalikovnaDataProviderTest extends TestCase
         $factory
             ->expects($this->exactly(2))
             ->method('create')
-            ->willReturn($dto);
+            ->willReturnOnConsecutiveCalls($firstDto, $secondDto);
 
         $dataProvider = new BalikovnaDataProvider(
             client: $client,
@@ -220,6 +233,53 @@ final class BalikovnaDataProviderTest extends TestCase
 
         self::assertIsString($temporaryFixture);
         self::assertNotFalse(file_put_contents($temporaryFixture, '<?xml version="1.0" encoding="UTF-8"?><zv><generated>2026-07-05T17:52:18</generated></zv>'));
+
+        $client = $this->createMock(BalikovnaClient::class);
+        $client
+            ->expects($this->once())
+            ->method('download')
+            ->willReturn($temporaryFixture);
+
+        $dataProvider = new BalikovnaDataProvider(
+            client: $client,
+            xmlStreamer: new BalikovnaXMLStreamer(),
+            pickupPointXMLValidator: new BalikovnaPickupPointXMLValidator(),
+            pickupPointDTOFactory: new BalikovnaPickupPointDTOFactory(),
+        );
+
+        $this->expectException(BalikovnaException::class);
+
+        iterator_to_array($dataProvider->getData(), false);
+    }
+
+    public function testRejectsDuplicateExternalIdsInFeed(): void
+    {
+        $temporaryFixture = tempnam(sys_get_temp_dir(), 'duplicate_balikovna_fixture_');
+
+        self::assertIsString($temporaryFixture);
+        self::assertNotFalse(file_put_contents($temporaryFixture, <<<'XML'
+            <?xml version="1.0" encoding="UTF-8"?>
+            <zv>
+                <row>
+                    <PSC>10000</PSC>
+                    <NAZEV>Praha 10</NAZEV>
+                    <ADRESA>Cernokostelecka 2020/20, Strasnice, 10000, Praha 10</ADRESA>
+                    <TYP>posta</TYP>
+                    <OBEC>Praha</OBEC>
+                    <SOUR_X_WGS84>14.492777</SOUR_X_WGS84>
+                    <SOUR_Y_WGS84>50.076442</SOUR_Y_WGS84>
+                </row>
+                <row>
+                    <PSC>10000</PSC>
+                    <NAZEV>Praha 10</NAZEV>
+                    <ADRESA>Cernokostelecka 2020/20, Strasnice, 10000, Praha 10</ADRESA>
+                    <TYP>posta</TYP>
+                    <OBEC>Praha</OBEC>
+                    <SOUR_X_WGS84>14.492777</SOUR_X_WGS84>
+                    <SOUR_Y_WGS84>50.076442</SOUR_Y_WGS84>
+                </row>
+            </zv>
+            XML));
 
         $client = $this->createMock(BalikovnaClient::class);
         $client
