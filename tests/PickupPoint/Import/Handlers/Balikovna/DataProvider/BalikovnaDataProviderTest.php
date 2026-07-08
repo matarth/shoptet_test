@@ -25,7 +25,7 @@ final class BalikovnaDataProviderTest extends TestCase
         self::assertTrue(copy(__DIR__.'/fixtures/balikovny.xml', $temporaryFixture));
 
         $firstDto = new PickupPointImportDTO(
-            externalId: '10000',
+            externalId: hash('sha256', '10000|Praha 10|Cernokostelecka 2020/20, Strasnice, 10000, Praha 10|14.492777|50.076442'),
             carrier: 'balikovna',
             type: PickupPointTypeEnum::Point,
             status: PickupPointStatusEnum::Available,
@@ -38,7 +38,7 @@ final class BalikovnaDataProviderTest extends TestCase
             longitude: '14.492777',
         );
         $secondDto = new PickupPointImportDTO(
-            externalId: '10002',
+            externalId: hash('sha256', '10002|Praha 10 Allwyn Zabka Kodanska|Kodanska 485/63, Vrsovice, 10100, Praha 10|14.460133|50.070808'),
             carrier: 'balikovna',
             type: PickupPointTypeEnum::Point,
             status: PickupPointStatusEnum::Available,

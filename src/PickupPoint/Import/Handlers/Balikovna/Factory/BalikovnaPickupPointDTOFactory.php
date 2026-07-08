@@ -18,7 +18,7 @@ class BalikovnaPickupPointDTOFactory
             : PickupPointTypeEnum::Point;
 
         return new PickupPointImportDTO(
-            externalId: (string) $element->PSC,
+            externalId: $this->createExternalId($element),
             carrier: PickupPointCarrierEnum::Balikovna->value,
             type: $type,
             status: PickupPointStatusEnum::Available,
@@ -30,5 +30,16 @@ class BalikovnaPickupPointDTOFactory
             latitude: (string) $element->SOUR_Y_WGS84,
             longitude: (string) $element->SOUR_X_WGS84,
         );
+    }
+
+    private function createExternalId(\SimpleXMLElement $element): string
+    {
+        return hash('sha256', implode('|', [
+            (string) $element->PSC,
+            (string) $element->NAZEV,
+            (string) $element->ADRESA,
+            (string) $element->SOUR_X_WGS84,
+            (string) $element->SOUR_Y_WGS84,
+        ]));
     }
 }
