@@ -14,16 +14,22 @@ final class BalikovnaXMLStreamer
     public function streamRows(string $filePath): iterable
     {
         $reader = new \XMLReader();
+        $previousLibxmlErrorHandling = libxml_use_internal_errors(true);
+        $isOpen = false;
 
-        if (!is_readable($filePath)) {
-            throw BalikovnaException::byFailedXmlOpen($filePath);
-        }
-
-        if (!$reader->open($filePath)) {
-            throw BalikovnaException::byFailedXmlOpen($filePath);
-        }
+        libxml_clear_errors();
 
         try {
+            if (!is_readable($filePath)) {
+                throw BalikovnaException::byFailedXmlOpen($filePath);
+            }
+
+            if (!$reader->open($filePath)) {
+                throw BalikovnaException::byFailedXmlOpen($filePath);
+            }
+
+            $isOpen = true;
+
             while ($reader->read()) {
                 if (\XMLReader::ELEMENT !== $reader->nodeType || 'row' !== $reader->name) {
                     continue;
@@ -43,8 +49,17 @@ final class BalikovnaXMLStreamer
 
                 yield $element;
             }
+
+            if ([] !== libxml_get_errors()) {
+                throw BalikovnaException::byFailedXmlRowParse($filePath);
+            }
         } finally {
-            $reader->close();
+            if ($isOpen) {
+                $reader->close();
+            }
+
+            libxml_clear_errors();
+            libxml_use_internal_errors($previousLibxmlErrorHandling);
         }
     }
 }
