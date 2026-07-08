@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<zv xmlns="http://www.cpost.cz/schema/aict/zv_2" xmlns:xsi="http://www.cpost.cz/schema/aict/zv_2" xsi:schemaLocation="http://www.cpost.cz/schema/aict/zv_2">
+    <generated>2026-07-05T17:52:18</generated>
+    <row>
+        <PSC>10000</PSC>
+        <NAZEV>Praha 10</NAZEV>
+        <ADRESA>Cernokostelecka 2020/20, Strasnice, 10000, Praha 10</ADRESA>
+        <TYP>posta</TYP>
+        <OTEV_DOBY>
+            <den name="Pondeli">
+                <od_do>
+                    <od>08:00</od>
+                    <do>19:30</do>
+                </od_do>
+            </den>
+            <den name="Utery">
+                <od_do>
+                    <od>08:00</od>
+                    <do>19:30</do>
+                </od_do>
+            </den>
+        </OTEV_DOBY>
+        <SOUR_X>1044922.91</SOUR_X>
+        <SOUR_Y>737904.98</SOUR_Y>
+        <OBEC>Praha</OBEC>
+        <C_OBCE>Strasnice</C_OBCE>
+        <SOUR_X_WGS84>14.492777</SOUR_X_WGS84>
+        <SOUR_Y_WGS84>50.076442</SOUR_Y_WGS84>
+        <STAV/>
+        <POPIS/>
+        <PRIJEM_NR>A</PRIJEM_NR>
+        <TISK_STITKU>N</TISK_STITKU>
+        <BOX_PROVIDER/>
+        <PLATBA_KARTOU>A</PLATBA_KARTOU>
+        <PODANI_SML_POD>N</PODANI_SML_POD>
+    </row>
+    <row>
+        <PSC>10002</PSC>
+        <NAZEV>Praha 10 Allwyn Zabka Kodanska</NAZEV>
+        <ADRESA>Kodanska 485/63, Vrsovice, 10100, Praha 10</ADRESA>
+        <TYP>balikovna partner</TYP>
+        <OTEV_DOBY>
+            <den name="Pondeli">
+                <od_do>
+                    <od>06:00</od>
+                    <do>23:00</do>
+                </od_do>
+            </den>
+            <den name="Nedele">
+                <od_do>
+                    <od>06:00</od>
+                    <do>23:00</do>
+                </od_do>
+            </den>
+        </OTEV_DOBY>
+        <SOUR_X>1045227</SOUR_X>
+        <SOUR_Y>740305</SOUR_Y>
+        <OBEC>Praha</OBEC>
+        <C_OBCE>Vrsovice</C_OBCE>
+        <SOUR_X_WGS84>14.460133</SOUR_X_WGS84>
+        <SOUR_Y_WGS84>50.070808</SOUR_Y_WGS84>
+        <STAV>casto vytizena</STAV>
+        <POPIS>prizemi</POPIS>
+        <PRIJEM_NR>A</PRIJEM_NR>
+        <TISK_STITKU>A</TISK_STITKU>
+        <BOX_PROVIDER/>
+        <PLATBA_KARTOU>A</PLATBA_KARTOU>
+        <PODANI_SML_POD>N</PODANI_SML_POD>
+    </row>
+</zv>
