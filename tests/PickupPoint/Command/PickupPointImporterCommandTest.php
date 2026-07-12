@@ -22,6 +22,8 @@ use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
+use Symfony\Component\Lock\LockFactory;
+use Symfony\Component\Lock\Store\InMemoryStore;
 
 final class PickupPointImporterCommandTest extends KernelTestCase
 {
@@ -101,7 +103,7 @@ final class PickupPointImporterCommandTest extends KernelTestCase
             ->method('import')
             ->with($data);
 
-        $command = new PickupPointImporterCommand([$provider], $importService);
+        $command = new PickupPointImporterCommand([$provider], $importService, $this->createLockFactory());
         $tester = new CommandTester($command);
 
         self::assertSame(Command::SUCCESS, $tester->execute([]));
@@ -128,7 +130,7 @@ final class PickupPointImporterCommandTest extends KernelTestCase
             ->expects($this->never())
             ->method('import');
 
-        $command = new PickupPointImporterCommand([$provider], $importService);
+        $command = new PickupPointImporterCommand([$provider], $importService, $this->createLockFactory());
         $tester = new CommandTester($command);
 
         $this->expectException(PickupPointException::class);
@@ -154,7 +156,7 @@ final class PickupPointImporterCommandTest extends KernelTestCase
         try {
             $firstCommand = new PickupPointImporterCommand([
                 $this->createFixtureDataProvider($fixturePath),
-            ], $importService);
+            ], $importService, $this->createLockFactory());
 
             self::assertSame(Command::SUCCESS, (new CommandTester($firstCommand))->execute([]));
 
@@ -167,7 +169,7 @@ final class PickupPointImporterCommandTest extends KernelTestCase
 
             $secondCommand = new PickupPointImporterCommand([
                 $this->createFixtureDataProvider($changedFixturePath),
-            ], $importService);
+            ], $importService, $this->createLockFactory());
 
             self::assertSame(Command::SUCCESS, (new CommandTester($secondCommand))->execute([]));
 
@@ -196,7 +198,7 @@ final class PickupPointImporterCommandTest extends KernelTestCase
         try {
             $firstCommand = new PickupPointImporterCommand([
                 $this->createFixtureDataProvider($fixturePath),
-            ], $importService);
+            ], $importService, $this->createLockFactory());
 
             self::assertSame(Command::SUCCESS, (new CommandTester($firstCommand))->execute([]));
 
@@ -209,7 +211,7 @@ final class PickupPointImporterCommandTest extends KernelTestCase
 
             $secondCommand = new PickupPointImporterCommand([
                 $this->createFixtureDataProvider($singleRowFixturePath),
-            ], $importService);
+            ], $importService, $this->createLockFactory());
 
             self::assertSame(Command::SUCCESS, (new CommandTester($secondCommand))->execute([]));
 
@@ -278,5 +280,10 @@ final class PickupPointImporterCommandTest extends KernelTestCase
                 }
             }
         };
+    }
+
+    private function createLockFactory(): LockFactory
+    {
+        return new LockFactory(new InMemoryStore());
     }
 }
